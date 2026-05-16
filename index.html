@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>健康打卡 · 减脂控糖计划</title>
+    <style>
+        :root {
+            --bg: #f5f0eb;
+            --card-bg: #ffffff;
+            --text: #2c2416;
+            --text-secondary: #6b5e4a;
+            --text-light: #8c7b65;
+            --primary: #5b8c5a;
+            --primary-light: #e8f2e7;
+            --primary-dark: #3d6b3c;
+            --accent-orange: #e8924f;
+            --accent-blue: #5a8ab5;
+            --accent-purple: #7b6b9e;
+            --accent-teal: #5a9e96;
+            --border: #e6ddd2;
+            --border-light: #f0ebe3;
+            --shadow-sm: 0 1px 3px rgba(44, 36, 22, 0.06);
+            --shadow-md: 0 4px 16px rgba(44, 36, 22, 0.08);
+            --shadow-lg: 0 8px 32px rgba(44, 36, 22, 0.12);
+            --radius-sm: 10px;
+            --radius: 16px;
+            --radius-lg: 20px;
+            --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(180deg, #f7f3ed 0%, #f0ebe3 30%, #f5f0eb 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-font-smoothing: antialiased;
+            color: var(--text);
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 460px;
+            min-height: 100vh;
+            background: var(--bg);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .header {
+            padding: 20px 16px 14px;
+            background: linear-gradient(180deg, #ffffff 0%, #faf8f5 100%);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border-light);
+            backdrop-filter: blur(12px);
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .date-display {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+        .date-day {
+            font-size: 38px;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -1px;
+            line-height: 1;
+        }
+        .date-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .date-month {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+        .date-weekday {
+            font-size: 13px;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .streak-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: linear-gradient(135deg, #fff7ed, #fff3e6);
+            border: 1.5px solid #f5d5b0;
+            border-radius: 24px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #c2783a;
+            white-space: nowrap;
+        }
+        .streak-badge .fire-icon {
+            font-size: 18px;
+            animation: flicker 1.8s ease-in-out infinite;
+        }
+        @keyframes flicker {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.18); }
+        }
+
+        .progress-section {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 4px;
+        }
+        .progress-ring-container {
+            position: relative;
+            width: 52px;
+            height: 52px;
+            flex-shrink: 0;
+        }
+        .progress-ring {
+            transform: rotate(-90deg);
+            width: 52px;
+            height: 52px;
+        }
+        .progress-ring .bg-circle {
+            fill: none;
+            stroke: #e8e1d7;
+            stroke-width: 5;
+        }
+        .progress-ring .fg-circle {
+            fill: none;
+            stroke: var(--primary);
+            stroke-width: 5;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .progress-percent {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+        .progress-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        .progress-text strong {
+            color: var(--primary-dark);
+            font-weight: 700;
+        }
+
+        .main-content {
+            padding: 12px 14px 100px;
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        .section-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 16px 15px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+            transition: all var(--transition);
+            position: relative;
+        }
+        .section-card.completed-all {
+            border-color: #c8e0c6;
+            background: linear-gradient(135deg, #ffffff 0%, #f8fcf7 100%);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .section-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .icon-breakfast { background: #fff8e7; color: #d4943a; }
+        .icon-snack { background: #fff5ee; color: #e8924f; }
+        .icon-lunch { background: #eef7ed; color: #5b8c5a; }
+        .icon-sport { background: #edf4f9; color: #5a8ab5; }
+        .icon-dinner { background: #f5f1fa; color: #7b6b9e; }
+        .icon-sleep { background: #edf5f7; color: #5a9e96; }
+
+        .section-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .section-time {
+            font-size: 11px;
+            color: var(--text-light);
+            font-weight: 500;
+            margin-left: auto;
+            background: #faf8f5;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        .check-items {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all var(--transition);
+            background: #fafaf8;
+            border: 1.5px solid transparent;
+        }
+        .check-item:active { transform: scale(0.985); }
+        .check-item.checked {
+            background: #f6faf5;
+            border-color: #d4e8d2;
+        }
+        .checkbox-custom {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid #d5cfc5;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+            transition: all var(--transition);
+        }
+        .check-item.checked .checkbox-custom {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+        .checkbox-custom svg {
+            width: 12px;
+            height: 12px;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.2s ease;
+        }
+        .check-item.checked .checkbox-custom svg {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .item-info { flex: 1; }
+        .item-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+        }
+        .item-desc {
+            font-size: 11px;
+            color: var(--text-light);
+            margin-top: 1px;
+        }
+
+        .sport-dual-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .sport-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            background: #fafaf8;
+            border-radius: var(--radius-sm);
+            border: 1.5px solid transparent;
+            cursor: pointer;
+        }
+        .sport-option.active {
+            background: #f6faf5;
+            border-color: #d4e8d2;
+        }
+        .radio-custom {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid #d5cfc5;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sport-option.active .radio-custom {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+        .sport-option.active .radio-custom::after {
+            content: '';
+            width: 10px;
+            height: 10px;
+            background: white;
+            border-radius: 50%;
+            display: block;
+        }
+        .option-text {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+        }
+        .sport-empty-tip {
+            font-size: 12px;
+            color: #b5a08a;
+            text-align: center;
+            padding: 8px 0;
+        }
+
+        .supplement-group {
+            background: #fdfcfa;
+            border-radius: var(--radius-sm);
+            border: 1.5px dashed #e8e1d7;
+            overflow: hidden;
+        }
+        .supplement-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 12px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        .supplement-toggle .toggle-arrow {
+            margin-left: auto;
+            transition: transform 0.3s ease;
+            font-size: 11px;
+        }
+        .supplement-group.expanded .supplement-toggle .toggle-arrow {
+            transform: rotate(180deg);
+        }
+        .supplement-detail {
+            display: none;
+            flex-direction: column;
+            padding: 0 8px 8px;
+            gap: 4px;
+        }
+        .supplement-group.expanded .supplement-detail {
+            display: flex;
+        }
+        .lunch-highlight {
+            background: linear-gradient(135deg, #f8faf7, #f2f7f1);
+            border-radius: var(--radius-sm);
+            padding: 12px 14px;
+            text-align: center;
+            margin-top: 4px;
+        }
+        .lunch-meal-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #3d6b3c;
+        }
+
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 460px;
+            background: #ffffff;
+            border-top: 1px solid var(--border-light);
+            padding: 10px 16px;
+            padding-bottom: max(10px, env(safe-area-inset-bottom));
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+            box-shadow: 0 -2px 16px rgba(44, 36, 22, 0.04);
+        }
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            text-align: center;
+        }
+        .btn-reset {
+            background: #f5f2ed;
+            color: var(--text-secondary);
+            border: 1.5px solid #e8e1d7;
+        }
+        .btn-history {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(91, 140, 90, 0.3);
+        }
+        .reminder-toggle {
+            position: fixed;
+            bottom: 75px;
+            right: 16px;
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(8px);
+            border-radius: 40px;
+            padding: 6px 14px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--primary-dark);
+            border: 1px solid #d4e0c9;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            z-index: 110;
+            box-shadow: var(--shadow-sm);
+            cursor: pointer;
+        }
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-120px);
+            background: #2c2416;
+            color: #fff;
+            padding: 10px 22px;
+            border-radius: 24px;
+            font-size: 13px;
+            font-weight: 600;
+            z-index: 999;
+            transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast.success { background: #4a7a49; }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(30, 24, 14, 0.55);
+            z-index: 200;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+        .modal-sheet {
+            background: #fff;
+            width: 100%;
+            max-width: 460px;
+            border-radius: 20px 20px 0 0;
+            padding: 8px 0 20px;
+            max-height: 65vh;
+            overflow-y: auto;
+        }
+        .modal-handle {
+            width: 36px;
+            height: 5px;
+            background: #d5cfc5;
+            border-radius: 3px;
+            margin: 0 auto 12px;
+        }
+        .history-list { padding: 0 16px; display: flex; flex-direction: column; gap: 8px; }
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 14px;
+            background: #faf8f5;
+            border-radius: 12px;
+        }
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 460px;
+            height: 100%;
+            pointer-events: none;
+            z-index: 300;
+        }
+        .confetti-piece {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            animation: confettiFall 1.2s ease-out forwards;
+        }
+        @keyframes confettiFall {
+            0% { transform: translateY(-80px) rotate(0deg) scale(1); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg) scale(0.3); opacity: 0; }
+        }
+        @media (max-width: 380px) {
+            .section-card { padding: 12px 10px; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <header class="header">
+        <div class="header-top">
+            <div class="date-display">
+                <span class="date-day" id="dateDay">16</span>
+                <div class="date-info">
+                    <span class="date-month" id="dateMonth">2026年5月</span>
+                    <span class="date-weekday" id="dateWeekday">周六</span>
+                </div>
+            </div>
+            <div class="streak-badge" id="streakBadge">
+                <span class="fire-icon">🔥</span>
+                <span id="streakCount">0</span>天连续
+            </div>
+        </div>
+        <div class="progress-section">
+            <div class="progress-ring-container">
+                <svg class="progress-ring" viewBox="0 0 52 52">
+                    <circle class="bg-circle" cx="26" cy="26" r="22" />
+                    <circle class="fg-circle" id="progressCircle" cx="26" cy="26" r="22" stroke-dasharray="138.23" stroke-dashoffset="138.23" />
+                </svg>
+                <span class="progress-percent" id="progressPercent">0%</span>
+            </div>
+            <div class="progress-text">今日完成 <strong id="completedCount">0</strong>/<span id="totalCount">17</span> 项</div>
+        </div>
+    </header>
+
+    <main class="main-content" id="mainContent"></main>
+
+    <div class="bottom-bar">
+        <button class="btn btn-reset" onclick="resetToday()">🔄 重置今日</button>
+        <button class="btn btn-history" onclick="showHistory()">📋 打卡记录</button>
+    </div>
+    <div class="reminder-toggle" id="reminderToggleBtn">
+        <span>🔔</span> <span id="reminderToggleText">浏览器提醒已开启</span>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <div class="confetti-container" id="confettiContainer"></div>
+    <div class="modal-overlay" id="historyModal" style="display:none;" onclick="closeHistory(event)">
+        <div class="modal-sheet" onclick="event.stopPropagation()">
+            <div class="modal-handle"></div>
+            <div class="modal-title">📋 历史打卡记录</div>
+            <div class="history-list" id="historyList"></div>
+            <button class="modal-close" onclick="closeHistory()" style="display:block;margin:16px auto 0;padding:8px 20px;background:#f5f2ed;border:none;border-radius:20px;">关闭</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- 核心数据 ----------
+        const STORAGE_PREFIX = 'health_checkin_';
+        const SPORT_MAIN_ID = 'sport_main';
+        const SPORT_TYPE_KEY = 'sport_chosen_type';
+
+        const lunchMenuByWeekday = {
+            0: '去皮大鸡腿.鸡肉饼.鸡肉肠.黑咖啡.任意一份碳水',
+            1: '鸡胸肉.玉米粒.鸡肉肠.黑咖啡.全麦面包2片',
+            2: '鸡胸肉.鸡肉饼.鸡肉肠.黑咖啡.全麦面包2片',
+            3: '鸡胸肉.玉米粒.鸡肉肠.黑咖啡.全麦面包2片',
+            4: '鸡胸肉.玉米粒.鸡肉肠.黑咖啡.全麦面包2片',
+            5: '鸡胸肉.鸡肉饼.鸡肉肠.黑咖啡.全麦面包2片',
+            6: '鸡胸肉.鸡肉丸.鸡肉肠.黑咖啡.全麦面包2片',
+        };
+        const weekdayNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+        // 时段定义（结束时间已按要求修改）
+        const sections = [{
+            id: 'breakfast', icon: '☀️', iconClass: 'icon-breakfast', title: '早餐时段', time: '6:00-6:50', endTime: "06:50",
+            items: [
+                { id: 'bf_monkey', label: '江中猴菇羽衣甘蓝奇亚籽粉', desc: '1包 · 冲调饮用', group: 'diet' },
+                { id: 'bf_egg', label: '水煮鸡蛋', desc: '1个 · 优质蛋白', group: 'diet' },
+                { id: 'bf_coffee', label: '美式黑咖啡', desc: '1杯 · 提神代谢', group: 'diet' },
+            ],
+            supplementGroup: {
+                id: 'bf_supplements', toggleLabel: '早餐补剂组（5项 · 一次性同服）',
+                items: [
+                    { id: 'sup_yuqian', label: '燕教授预芊饮', desc: '1袋' },
+                    { id: 'sup_gnc', label: 'GNC男性40+复合维生素', desc: '1袋' },
+                    { id: 'sup_coq10', label: '辅酶Q10', desc: '1粒' },
+                    { id: 'sup_quercetin', label: '槲皮素', desc: '2粒' },
+                    { id: 'sup_bcomplex', label: '血橙B族咀嚼片', desc: '2粒' }
+                ],
+            },
+        }, {
+            id: 'snack', icon: '🍎', iconClass: 'icon-snack', title: '上午加餐', time: '9:00-10:00', endTime: "10:00",
+            items: [{ id: 'snack_fruit', label: '新鲜水果一份', desc: '补充维生素与纤维', group: 'diet' }],
+            supplementGroup: null,
+        }, {
+            id: 'lunch', icon: '🕛', iconClass: 'icon-lunch', title: '午餐时段', time: '11:30-12:00', endTime: "12:00",
+            items: [{ id: 'lunch_meal', label: '蜻蜓教练轻食星期餐', desc: '根据日历自动匹配', group: 'diet', isLunch: true }],
+            supplementGroup: null, lunchHighlight: true,
+        }, {
+            id: 'sport', icon: '⛹️', iconClass: 'icon-sport', title: '下午运动时段', time: '灵活安排', endTime: "16:00",
+            items: [], supplementGroup: null, customSportDual: true,
+        }, {
+            id: 'dinner', icon: '🌙', iconClass: 'icon-dinner', title: '晚餐时段', time: '17:30-19:00', endTime: "19:00",
+            items: [
+                { id: 'din_meal', label: '少量米饭 + 瘦肉 + 大量蔬菜', desc: '清淡均衡 · 控制碳水', group: 'diet' },
+                { id: 'din_yuqian', label: '燕教授预芊饮', desc: '1袋 · 饭后15-30分钟', group: 'supplement' },
+            ],
+            supplementGroup: null,
+        }, {
+            id: 'sleep', icon: '😴', iconClass: 'icon-sleep', title: '睡前时段', time: '睡前30-60分钟', endTime: "22:30",
+            items: [
+                { id: 'slp_probiotic', label: 'LACTO益生菌', desc: '空腹服用 · 调理肠道', group: 'supplement' },
+                { id: 'slp_zma', label: '锌镁片（ZMA）', desc: '助眠恢复 · 提升睡眠质量', group: 'supplement' },
+            ],
+            supplementGroup: null,
+        }];
+
+        function getAllCheckableIds() {
+            let ids = [];
+            sections.forEach(section => {
+                if (section.items) section.items.forEach(item => ids.push(item.id));
+                if (section.supplementGroup?.items) section.supplementGroup.items.forEach(item => ids.push(item.id));
+            });
+            ids.push(SPORT_MAIN_ID);
+            return ids;
+        }
+        const ALL_CHECKABLE_IDS = getAllCheckableIds();
+        const TOTAL_ITEMS = ALL_CHECKABLE_IDS.length;
+
+        let currentDate = getTodayDateStr();
+        let checkState = loadCheckState(currentDate);
+        let expandedSupplements = loadExpandedState();
+        function initSportState() {
+            if (checkState[SPORT_MAIN_ID] === undefined) checkState[SPORT_MAIN_ID] = false;
+            if (!checkState[SPORT_MAIN_ID] && checkState['sport_cardio']) {
+                checkState[SPORT_MAIN_ID] = true;
+                checkState[SPORT_TYPE_KEY] = 'cardio';
+                delete checkState['sport_cardio'];
+                saveCheckState(currentDate);
+            }
+        }
+        initSportState();
+
+        function getTodayDateStr() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+        }
+        function getStorageKey(dateStr) { return STORAGE_PREFIX + dateStr; }
+        function loadCheckState(dateStr) {
+            try { const raw = localStorage.getItem(getStorageKey(dateStr)); return raw ? JSON.parse(raw) : {}; } catch(e) { return {}; }
+        }
+        function saveCheckState(dateStr) { localStorage.setItem(getStorageKey(dateStr), JSON.stringify(checkState)); }
+        function loadExpandedState() { try { return JSON.parse(localStorage.getItem('health_checkin_expanded') || '{}'); } catch(e) { return {}; } }
+        function saveExpandedState() { localStorage.setItem('health_checkin_expanded', JSON.stringify(expandedSupplements)); }
+        function isChecked(itemId) { return checkState[itemId] === true; }
+
+        function getCompletedCount() { return ALL_CHECKABLE_IDS.filter(id => checkState[id] === true).length; }
+
+        // 时段完成判断
+        function getSectionItemIds(section) {
+            let ids = [];
+            if (section.items) ids.push(...section.items.map(i => i.id));
+            if (section.supplementGroup?.items) ids.push(...section.supplementGroup.items.map(i => i.id));
+            if (section.id === 'sport') ids.push(SPORT_MAIN_ID);
+            return ids;
+        }
+        function isSectionCompleted(section) {
+            const ids = getSectionItemIds(section);
+            if (ids.length === 0) return false;
+            if (section.id === 'sport') return isChecked(SPORT_MAIN_ID) === true;
+            return ids.every(id => isChecked(id) === true);
+        }
+
+        // 获取未完成项列表（用于通知）
+        function getMissedItemsList(section) {
+            const itemIds = getSectionItemIds(section);
+            const missed = [];
+            if (section.id === 'sport') {
+                if (!isChecked(SPORT_MAIN_ID)) missed.push('运动 (二选一)');
+            } else {
+                itemIds.forEach(id => {
+                    if (!isChecked(id)) {
+                        const found = [...(section.items || []), ...(section.supplementGroup?.items || [])].find(i => i.id === id);
+                        if (found) missed.push(found.label);
+                        else missed.push(id);
+                    }
+                });
+            }
+            return missed;
+        }
+
+        // ---------- 浏览器通知提醒（时段结束立即触发）----------
+        let reminderEnabled = true;
+        const REMINDER_FLAG_KEY = 'health_reminder_flags';
+        function getReminderFlags() {
+            try { return JSON.parse(localStorage.getItem(REMINDER_FLAG_KEY) || '{}'); } catch(e) { return {}; }
+        }
+        function setReminderFlag(sectionId, dateStr) {
+            const flags = getReminderFlags();
+            flags[`${dateStr}_${sectionId}`] = true;
+            localStorage.setItem(REMINDER_FLAG_KEY, JSON.stringify(flags));
+        }
+        function wasReminded(sectionId, dateStr) {
+            const flags = getReminderFlags();
+            return !!flags[`${dateStr}_${sectionId}`];
+        }
+
+        function requestNotificationPermission() {
+            if (!("Notification" in window)) return;
+            if (Notification.permission === "default") {
+                Notification.requestPermission();
+            }
+        }
+
+        function sendBrowserNotification(sectionTitle, isCompleted, missedItems = []) {
+            if (!reminderEnabled) return;
+            if (!("Notification" in window)) {
+                showToast("当前浏览器不支持通知", "");
+                return;
+            }
+            if (Notification.permission === "granted") {
+                let title, body, icon;
+                if (isCompleted) {
+                    title = "🎉 打卡完成！";
+                    body = `${sectionTitle} 已完成全部打卡，太棒了！继续保持～`;
+                    icon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%235b8c5a'/%3E%3Ctext x='50' y='67' font-size='45' text-anchor='middle' fill='white' font-weight='bold'%3E✓%3C/text%3E%3C/svg%3E";
+                } else {
+                    title = "⚠️ 打卡提醒";
+                    const missedText = missedItems.length ? missedItems.slice(0, 4).join('、') + (missedItems.length > 4 ? '等' : '') : '部分项目';
+                    body = `${sectionTitle} 已结束，尚未打卡。未完成项: ${missedText}`;
+                    icon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23e8924f'/%3E%3Ctext x='50' y='67' font-size='45' text-anchor='middle' fill='white' font-weight='bold'%3E!%3C/text%3E%3C/svg%3E";
+                }
+                const notification = new Notification(title, { body, icon, silent: false });
+                notification.onclick = () => { window.focus(); };
+                setTimeout(() => notification.close(), 8000);
+            } else if (Notification.permission !== "denied") {
+                Notification.requestPermission().then(perm => {
+                    if (perm === "granted") {
+                        sendBrowserNotification(sectionTitle, isCompleted, missedItems);
+                    }
+                });
+            }
+        }
+
+        // 核心提醒逻辑：时段结束时间一到立即检查并发送通知
+        function checkAndRemindForSections() {
+            if (!reminderEnabled) return;
+            const todayStr = getTodayDateStr();
+            const now = new Date();
+
+            for (const section of sections) {
+                if (!section.endTime) continue;
+                const [hour, minute] = section.endTime.split(':').map(Number);
+                const endDateTime = new Date();
+                endDateTime.setHours(hour, minute, 0, 0);
+                // 当前时间 >= 结束时间 且 今天尚未提醒过
+                if (now >= endDateTime && !wasReminded(section.id, todayStr)) {
+                    const completed = isSectionCompleted(section);
+                    const missedItems = completed ? [] : getMissedItemsList(section);
+                    sendBrowserNotification(section.title, completed, missedItems);
+                    setReminderFlag(section.id, todayStr);
+                }
+            }
+        }
+
+        let reminderInterval = null;
+        function startReminderWatcher() {
+            if (reminderInterval) clearInterval(reminderInterval);
+            reminderInterval = setInterval(() => {
+                checkAndRemindForSections();
+            }, 30000);
+        }
+
+        // 提醒开关UI
+        const toggleBtn = document.getElementById('reminderToggleBtn');
+        const toggleTextSpan = document.getElementById('reminderToggleText');
+        function updateReminderUI() {
+            if (reminderEnabled) {
+                toggleTextSpan.innerText = '浏览器提醒已开启';
+                toggleBtn.style.background = 'rgba(91,140,90,0.15)';
+                toggleBtn.style.borderColor = '#5b8c5a';
+            } else {
+                toggleTextSpan.innerText = '浏览器提醒已关闭';
+                toggleBtn.style.background = 'rgba(200,190,175,0.3)';
+                toggleBtn.style.borderColor = '#ccc2b5';
+            }
+        }
+        toggleBtn.addEventListener('click', () => {
+            reminderEnabled = !reminderEnabled;
+            updateReminderUI();
+            if (reminderEnabled) {
+                requestNotificationPermission();
+                showToast('浏览器提醒已开启，时段结束将立即通知', 'success');
+            } else {
+                showToast('浏览器提醒已关闭', '');
+            }
+        });
+
+        // ---------- 以下为原有渲染与交互函数（未修改，保持原样）----------
+        function updateProgressAndStreak() {
+            const completed = getCompletedCount();
+            const percent = Math.round((completed / TOTAL_ITEMS) * 100);
+            document.getElementById('completedCount').textContent = completed;
+            document.getElementById('totalCount').textContent = TOTAL_ITEMS;
+            document.getElementById('progressPercent').textContent = percent + '%';
+            const circumference = 138.23;
+            const offset = circumference - (percent / 100) * circumference;
+            const $circle = document.getElementById('progressCircle');
+            $circle.style.strokeDashoffset = offset;
+            let streak = 0;
+            const todayState = loadCheckState(getTodayDateStr());
+            const todayComplete = ALL_CHECKABLE_IDS.every(id => todayState[id] === true);
+            let checkDate = new Date();
+            if (!todayComplete) checkDate.setDate(checkDate.getDate() - 1);
+            while (true) {
+                const ds = `${checkDate.getFullYear()}-${String(checkDate.getMonth()+1).padStart(2,'0')}-${String(checkDate.getDate()).padStart(2,'0')}`;
+                const state = loadCheckState(ds);
+                if (ALL_CHECKABLE_IDS.every(id => state[id] === true)) { streak++; checkDate.setDate(checkDate.getDate() - 1); } else break;
+                if (streak > 365) break;
+            }
+            document.getElementById('streakCount').textContent = streak;
+        }
+
+        function renderAll() {
+            const container = document.getElementById('mainContent');
+            container.innerHTML = '';
+            sections.forEach(section => {
+                const card = document.createElement('div'); card.className = 'section-card'; card.setAttribute('data-section-id', section.id);
+                const header = document.createElement('div'); header.className = 'section-header';
+                header.innerHTML = `<div class="section-icon ${section.iconClass}">${section.icon}</div><span class="section-title">${section.title}</span><span class="section-time">${section.time}</span>`;
+                card.appendChild(header);
+                const itemsContainer = document.createElement('div'); itemsContainer.className = 'check-items';
+                if (section.id === 'sport' && section.customSportDual) {
+                    const selectedType = checkState[SPORT_TYPE_KEY];
+                    const sportActive = isChecked(SPORT_MAIN_ID);
+                    const dualDiv = document.createElement('div'); dualDiv.className = 'sport-dual-group';
+                    const cardioDiv = document.createElement('div'); cardioDiv.className = `sport-option ${sportActive && selectedType === 'cardio' ? 'active' : ''}`;
+                    cardioDiv.innerHTML = `<div class="radio-custom"></div><div><span class="option-text">🏋️ 固定运动</span><span class="option-desc">目标消耗450千卡</span></div>`;
+                    cardioDiv.onclick = () => { if (sportActive && selectedType === 'cardio') { checkState[SPORT_MAIN_ID] = false; delete checkState[SPORT_TYPE_KEY]; saveCheckState(currentDate); renderAll(); updateProgressAndStreak(); showToast('运动打卡已取消'); } else { checkState[SPORT_MAIN_ID] = true; checkState[SPORT_TYPE_KEY] = 'cardio'; saveCheckState(currentDate); renderAll(); updateProgressAndStreak(); if(getCompletedCount()>=TOTAL_ITEMS) triggerConfetti(); showToast('✅ 固定运动打卡完成'); } };
+                    const walkDiv = document.createElement('div'); walkDiv.className = `sport-option ${sportActive && selectedType === 'walk' ? 'active' : ''}`;
+                    walkDiv.innerHTML = `<div class="radio-custom"></div><div><span class="option-text">🚶 步行运动</span><span class="option-desc">建议≥8000步 / 快走45分钟</span></div>`;
+                    walkDiv.onclick = () => { if (sportActive && selectedType === 'walk') { checkState[SPORT_MAIN_ID] = false; delete checkState[SPORT_TYPE_KEY]; saveCheckState(currentDate); renderAll(); updateProgressAndStreak(); showToast('运动打卡已取消'); } else { checkState[SPORT_MAIN_ID] = true; checkState[SPORT_TYPE_KEY] = 'walk'; saveCheckState(currentDate); renderAll(); updateProgressAndStreak(); if(getCompletedCount()>=TOTAL_ITEMS) triggerConfetti(); showToast('🚶 步行运动打卡完成'); } };
+                    dualDiv.appendChild(cardioDiv); dualDiv.appendChild(walkDiv);
+                    if (!sportActive) { const tip = document.createElement('div'); tip.className = 'sport-empty-tip'; tip.innerText = '✨ 请选择其中任意一种运动方式完成打卡 ✨'; dualDiv.appendChild(tip); }
+                    itemsContainer.appendChild(dualDiv);
+                } else {
+                    if (section.items) section.items.forEach(item => { itemsContainer.appendChild(createCheckItem(item)); });
+                    if (section.lunchHighlight) {
+                        const today = new Date(); const meal = lunchMenuByWeekday[today.getDay()] || '轻食星期餐';
+                        const hl = document.createElement('div'); hl.className = 'lunch-highlight'; hl.innerHTML = `<div class="lunch-meal-name">📅 ${weekdayNames[today.getDay()]} 特供 · ${meal}</div>`;
+                        itemsContainer.appendChild(hl);
+                    }
+                    if (section.supplementGroup) {
+                        const group = section.supplementGroup;
+                        const groupEl = document.createElement('div'); groupEl.className = `supplement-group ${expandedSupplements[section.id] ? 'expanded' : ''}`;
+                        const allChecked = group.items.every(item => isChecked(item.id));
+                        const checkedCnt = group.items.filter(i => isChecked(i.id)).length;
+                        groupEl.innerHTML = `<div class="supplement-toggle" onclick="window._toggleSupplementGroup('${section.id}')">
+                            <div class="checkbox-custom" style="background:${allChecked ? '#5b8c5a' : '#fff'};border-color:${allChecked ? '#5b8c5a' : '#d5cfc5'}"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" fill="none"/></svg></div>
+                            <span style="font-weight:600;">${group.toggleLabel}</span>
+                            <span class="group-status">${allChecked ? '✅ 全部完成' : `⏳ ${checkedCnt}/${group.items.length}`}</span>
+                            <span class="toggle-arrow">▼</span>
+                        </div><div class="supplement-detail">${group.items.map(i => `<div class="check-item ${isChecked(i.id) ? 'checked' : ''}" data-check-id="${i.id}" onclick="window._toggleCheck('${i.id}')"><div class="checkbox-custom"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" fill="none"/></svg></div><div class="item-info"><div class="item-label">${i.label}</div><div class="item-desc">${i.desc}</div></div></div>`).join('')}</div>`;
+                        itemsContainer.appendChild(groupEl);
+                    }
+                }
+                card.appendChild(itemsContainer);
+                container.appendChild(card);
+            });
+            updateProgressAndStreak();
+            document.querySelectorAll('.section-card').forEach(card => {
+                const secId = card.getAttribute('data-section-id');
+                if (!secId) return;
+                const sec = sections.find(s => s.id === secId);
+                if (sec && isSectionCompleted(sec)) card.classList.add('completed-all');
+                else card.classList.remove('completed-all');
+            });
+        }
+
+        function createCheckItem(item) {
+            const checked = isChecked(item.id);
+            const div = document.createElement('div'); div.className = `check-item ${checked ? 'checked' : ''}`; div.setAttribute('data-check-id', item.id);
+            div.onclick = () => { toggleCheck(item.id); };
+            div.innerHTML = `<div class="checkbox-custom"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" fill="none"/></svg></div><div class="item-info"><div class="item-label">${item.label}</div><div class="item-desc">${item.desc}</div></div>`;
+            return div;
+        }
+
+        function toggleCheck(itemId) {
+            const was = isChecked(itemId);
+            checkState[itemId] = !was;
+            saveCheckState(currentDate);
+            renderAll();
+            if (getCompletedCount() >= TOTAL_ITEMS && !was) triggerConfetti();
+        }
+        window._toggleCheck = toggleCheck;
+        window._toggleSupplementGroup = (sectionId) => {
+            const allGroups = document.querySelectorAll('.supplement-group');
+            allGroups.forEach(g => {
+                if (g.closest(`[data-section-id="${sectionId}"]`) || g.parentElement?.parentElement?.getAttribute('data-section-id') === sectionId) {
+                    g.classList.toggle('expanded');
+                    expandedSupplements[sectionId] = g.classList.contains('expanded');
+                    saveExpandedState();
+                }
+            });
+        };
+
+        function triggerConfetti() {
+            const colors = ['#5b8c5a','#e8924f','#f5c842','#5a8ab5','#7b6b9e','#f08080'];
+            const container = document.getElementById('confettiContainer');
+            container.innerHTML = '';
+            for (let i=0;i<45;i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = Math.random() * 100 + '%';
+                piece.style.top = -(Math.random() * 60 + 10) + 'px';
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.width = (Math.random() * 8 + 5) + 'px';
+                piece.style.height = (Math.random() * 8 + 5) + 'px';
+                piece.style.animationDuration = (Math.random() * 1 + 0.8) + 's';
+                container.appendChild(piece);
+            }
+            setTimeout(() => container.innerHTML = '', 2000);
+        }
+
+        function showToast(msg, type='') {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className = 'toast ' + type + ' show';
+            clearTimeout(t._to);
+            t._to = setTimeout(() => t.classList.remove('show'), 2000);
+        }
+
+        window.resetToday = function() {
+            if(confirm('重置今日所有打卡？')) {
+                checkState = {};
+                initSportState();
+                saveCheckState(currentDate);
+                renderAll();
+                updateProgressAndStreak();
+                showToast('已重置今日打卡');
+            }
+        };
+        window.showHistory = function() {
+            const historyList = document.getElementById('historyList');
+            const today = new Date();
+            let html = '';
+            for(let i=0;i<14;i++) {
+                const d = new Date(today);
+                d.setDate(d.getDate()-i);
+                const ds = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+                const state = loadCheckState(ds);
+                const completed = ALL_CHECKABLE_IDS.filter(id => state[id] === true).length;
+                const percent = Math.round((completed/TOTAL_ITEMS)*100);
+                html += `<div class="history-item"><div><span class="history-date">${ds}</span><span class="history-weekday">${weekdayNames[d.getDay()]}${i===0?' · 今天':''}</span></div><div><span>${percent>=90?'🌟':percent>=70?'👍':'📝'}</span><span> ${completed}/${TOTAL_ITEMS} (${percent}%)</span></div></div>`;
+            }
+            historyList.innerHTML = html;
+            document.getElementById('historyModal').style.display='flex';
+        };
+        window.closeHistory = function(e) {
+            if(e && e.target !== document.getElementById('historyModal') && !e.target.closest('.modal-close')) return;
+            document.getElementById('historyModal').style.display='none';
+        };
+        function updateDateDisplay() {
+            const n=new Date();
+            document.getElementById('dateDay').textContent=n.getDate();
+            document.getElementById('dateMonth').textContent=`${n.getFullYear()}年${n.getMonth()+1}月`;
+            document.getElementById('dateWeekday').textContent=weekdayNames[n.getDay()];
+            document.getElementById('totalCount').textContent=TOTAL_ITEMS;
+        }
+        function scheduleMidnightRefresh() {
+            const now=new Date();
+            const midnight=new Date(now);
+            midnight.setHours(24,0,0,0);
+            setTimeout(()=>{
+                currentDate=getTodayDateStr();
+                checkState=loadCheckState(currentDate);
+                initSportState();
+                updateDateDisplay();
+                renderAll();
+                updateProgressAndStreak();
+                scheduleMidnightRefresh();
+            }, midnight.getTime()-now.getTime()+1000);
+        }
+        function init() {
+            updateDateDisplay();
+            renderAll();
+            updateProgressAndStreak();
+            startReminderWatcher();
+            scheduleMidnightRefresh();
+            updateReminderUI();
+            requestNotificationPermission();
+        }
+        init();
+    })();
+</script>
+</body>
+</html>
